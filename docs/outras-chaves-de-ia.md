@@ -39,6 +39,22 @@ Todos falam o formato de chat da OpenAI (`/chat/completions` com `response_forma
 - **A `/setup` precisa dizer isso claramente**, por exemplo: "✅ Texto · ⚠️ Áudio: só transcrição (sem pronúncia) · ❌ Pronúncia: precisa de uma chave do Gemini". E o bot, ao receber áudio sem suporte, deve responder isso em vez do "me enrolei na língua".
 - **Os modelos somem.** O `llama-3.3-70b` saiu do Groq no meio deste projeto. Hoje a `/setup` confere se a chave vale, não se o modelo configurado ainda existe; com mais serviços, vale conferir o modelo também (listar `/models` e procurar o nome).
 
+## Quem transcreve áudio de graça (levantamento de 07/12/2026)
+
+Regra desejada: só aceitar serviços que transcrevem áudio, para o Leon não perder recurso.
+
+| Serviço | Transcreve? | Grátis? | Pronúncia? | Entra? |
+|---|---|---|---|---|
+| Groq | sim (Whisper, ~28.800 s de áudio/dia) | sim | não | ✅ já usado |
+| Gemini | sim (ouve o áudio direto) | sim, cota instável | **sim, o único** | ✅ já usado |
+| Cloudflare Workers AI | sim (`@cf/openai/whisper-large-v3-turbo`) | sim, cota diária da própria conta | não | ✅ candidato, **sem chave** |
+| OpenAI | sim (Whisper, gpt-4o-transcribe) | não | não | ❌ pago |
+| OpenRouter | endpoint de transcrição com modelos pagos | nenhum grátis confirmado | não | ❌ |
+| Mistral (Voxtral) | sim | plano grátis não confirmado | não | ❌ por ora |
+| Deepgram, AssemblyAI | sim | só créditos de teste; API em outro formato | não | ❌ |
+
+**A saída mais simples é o Workers AI como transcrição padrão.** Ele roda na mesma conta do Cloudflare onde o Leon já está: basta um binding `"ai": { "binding": "AI" }` no `wrangler.jsonc` e `env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio })`. Com ele, o áudio funciona com qualquer chave de texto, e só a **pronúncia** continua exigindo o Gemini. Antes de adotar, confirmar a cota grátis: a documentação fala em 10.000 neurons/dia (≈ 200 min de áudio pela tabela de preços), mas outra página fala em 10 min/dia.
+
 ## Outros cuidados
 
 - **Limites do plano grátis variam muito.** OpenRouter `:free` pode não aguentar as cinco perguntas do dia mais a conversa. A landing deve continuar recomendando Groq ou Gemini.
