@@ -68,8 +68,8 @@ Um bot do Telegram para treinar inglês: conversa, corrige a gramática, explica
 | Arquivo | Uso |
 |---|---|
 | `icones/avatar-telegram-512.png` | Foto do bot no BotFather (o Telegram recorta em círculo) |
-| `icones/icone-180.png` | `apple-touch-icon` da landing |
-| `icones/icone-96.png`, `icone-32.png`, `icone-16.png` | Favicons |
+| `icones/icone-180.png` | `apple-touch-icon` da landing (mesmo desenho dos favicons) |
+| `icones/icone-96.png`, `icone-32.png`, `icone-16.png` | Favicons: a cabeça do Leon no quadrado verde-escuro `#0E3B36`, como o hero. Lê nos dois temas do navegador; o quadrado creme sumia no tema escuro. Regerar com `privado/marca/icones/favicons.ps1` |
 
 A arte foi reenquadrada para o círculo: o olho e a espiral inteira cabem no recorte.
 
@@ -90,7 +90,7 @@ Todas com fundo transparente, 1254 px, o mesmo Leon da `base.png`.
 
 ## O que não fazer
 
-- Trocar as cores do Leon, redesenhar o rosto ou tirar a espiral da língua.
+- Trocar as cores do Leon, redesenhar o rosto ou tirar a espiral da língua. **Única exceção:** no hero da landing, o Leon muda de cor devagar (`filter: hue-rotate`, ciclo de 14 s), como um camaleão; para quem pede menos movimento, ele fica na cor original.
 - Usar o rosa ou o verde-água do corpo como cor de texto.
 - Aplicar gradiente, sombra, brilho, 3D ou textura no mascote, no logo ou nos ícones.
 - Copiar o tucano.sh: ele é só a referência de estilo (formas chapadas, creme, pílulas).

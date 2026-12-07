@@ -71,6 +71,17 @@
   z-index: -1;
 }
 
+/* Hero: o Leon muda de cor devagar, como um camaleão. Exceção do manual da marca: só aqui, no hero. */
+.leon-cores {
+  animation: camaleao 14s linear infinite;
+}
+
+@keyframes camaleao {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
 /* Hero: balões do chat flutuando em volta do Leon. */
 .balao-flutuante {
   position: absolute;
@@ -233,7 +244,8 @@
   }
 
   .balao-flutuante,
-  .chat-msg {
+  .chat-msg,
+  .leon-cores {
     animation: none;
   }
 }

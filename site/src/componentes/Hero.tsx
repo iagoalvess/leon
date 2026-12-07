@@ -36,10 +36,10 @@ export function Hero() {
           <div className="bg-texto relative aspect-square rotate-[4deg] rounded-[3rem]">
             <img
               src="/mascote/perguntando.png"
-              alt="O Leon, um camaleão verde-água de olho grande, com a língua em espiral formando um ponto de interrogação."
+              alt="O Leon, um camaleão verde-água de olho grande, com a língua em espiral formando um ponto de interrogação, mudando de cor como um camaleão."
               width={640}
               height={640}
-              className="absolute -bottom-[4%] left-1/2 w-[116%] max-w-none -translate-x-1/2"
+              className="leon-cores absolute -bottom-[4%] left-1/2 w-[116%] max-w-none -translate-x-1/2"
             />
           </div>
 
