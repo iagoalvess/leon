@@ -36,9 +36,9 @@ const PASSOS: { titulo: string; texto: ReactNode; acao?: ReactNode }[] = [
       </>
     ),
     acao: (
-      <a href={LINKS.deploy} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block">
-        <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" height={32} />
-      </a>
+      <Pilula href={LINKS.deploy} externo className="mt-4">
+        Deploy to Cloudflare ↗
+      </Pilula>
     ),
   },
   {
