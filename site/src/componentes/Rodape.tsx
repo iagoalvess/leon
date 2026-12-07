@@ -69,17 +69,6 @@ export function Rodape() {
               </a>
             </li>
             <li>
-              Irmão do{' '}
-              <a
-                href={LINKS.busao}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-texto underline"
-              >
-                Uai, cadê o busão?
-              </a>
-            </li>
-            <li>
               Feito por{' '}
               <a
                 href={LINKS.autor}

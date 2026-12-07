@@ -4,7 +4,6 @@ export const LINKS = {
   github: 'https://github.com/iagoalvess/leon',
   passoAPasso: 'https://github.com/iagoalvess/leon#colocar-no-ar',
   telegram: 'https://t.me/leon_english_bot',
-  busao: 'https://cadeobusao.pages.dev',
   autor: 'https://www.linkedin.com/in/iago-alvess',
   groq: 'https://console.groq.com/keys',
   gemini: 'https://aistudio.google.com/apikey',
