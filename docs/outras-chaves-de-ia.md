@@ -39,26 +39,29 @@ Todos falam o formato de chat da OpenAI (`/chat/completions` com `response_forma
 - **A `/setup` precisa dizer isso claramente**, por exemplo: "✅ Texto · ⚠️ Áudio: só transcrição (sem pronúncia) · ❌ Pronúncia: precisa de uma chave do Gemini". E o bot, ao receber áudio sem suporte, deve responder isso em vez do "me enrolei na língua".
 - **Os modelos somem.** O `llama-3.3-70b` saiu do Groq no meio deste projeto. Hoje a `/setup` confere se a chave vale, não se o modelo configurado ainda existe; com mais serviços, vale conferir o modelo também (listar `/models` e procurar o nome).
 
-## Quem transcreve áudio de graça (levantamento de 07/12/2026)
+## Quem transcreve áudio (levantamento de 07/12/2026)
 
-Regra desejada: só aceitar serviços que transcrevem áudio, para o Leon não perder recurso.
+Critério: aceitar só serviços que **transcrevem áudio**, grátis ou pagos, para o Leon não perder recurso. Quem traz chave paga pode usar; a landing e a `/setup` só precisam deixar claro o que é pago.
 
-| Serviço | Transcreve? | Grátis? | Pronúncia? | Entra? |
-|---|---|---|---|---|
-| Groq | sim (Whisper, ~28.800 s de áudio/dia) | sim | não | ✅ já usado |
-| Gemini | sim (ouve o áudio direto) | sim, cota instável | **sim, o único** | ✅ já usado |
-| Cloudflare Workers AI | sim (`@cf/openai/whisper-large-v3-turbo`) | sim, cota diária da própria conta | não | ✅ candidato, **sem chave** |
-| OpenAI | sim (Whisper, gpt-4o-transcribe) | não | não | ❌ pago |
-| OpenRouter | endpoint de transcrição com modelos pagos | nenhum grátis confirmado | não | ❌ |
-| Mistral (Voxtral) | sim | plano grátis não confirmado | não | ❌ por ora |
-| Deepgram, AssemblyAI | sim | só créditos de teste; API em outro formato | não | ❌ |
+| Serviço | Texto | Transcrição | Pronúncia (ouve o áudio) | Custo | Entra? |
+|---|---|---|---|---|---|
+| Groq | ✅ | ✅ Whisper (~28.800 s/dia no grátis) | ❌ | grátis | ✅ já usado |
+| Gemini | ✅ | ✅ ouve o áudio direto | ✅ | grátis (cota instável) ou pago | ✅ já usado |
+| OpenAI | ✅ | ✅ Whisper, gpt-4o-transcribe | ✅ com modelo de áudio (gpt-4o-audio) | pago | ✅ |
+| OpenRouter | ✅ | ✅ endpoint de transcrição (Whisper, Voxtral…) | ✅ modelos com entrada de áudio | pago (créditos); grátis não confirmado | ✅ |
+| Mistral | ✅ | ✅ Voxtral | a confirmar | pago | ✅ a confirmar |
+| Together, Fireworks, DeepInfra | ✅ | ✅ Whisper | ❌ | pago | ✅ possível |
+| Anthropic (Claude), DeepSeek | ✅ | ❌ sem áudio | ❌ | pago | ❌ só com o Workers AI transcrevendo |
+| Cloudflare Workers AI | ✅ (modelos abertos) | ✅ Whisper | ❌ | grátis, cota diária da própria conta | ✅ candidato a transcrição padrão, **sem chave** |
+
+**Atenção ao modelo, não só ao serviço.** Uma chave da OpenAI ou do OpenRouter só avalia pronúncia se o Leon usar um modelo que recebe áudio; os modelos comuns de texto não ouvem nada. Na implementação, cada serviço precisa de três nomes de modelo (texto, transcrição e, se houver, pronúncia), configuráveis no `wrangler.jsonc`, e a `/setup` deve testar se cada um existe.
 
 **A saída mais simples é o Workers AI como transcrição padrão.** Ele roda na mesma conta do Cloudflare onde o Leon já está: basta um binding `"ai": { "binding": "AI" }` no `wrangler.jsonc` e `env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio })`. Com ele, o áudio funciona com qualquer chave de texto, e só a **pronúncia** continua exigindo o Gemini. Antes de adotar, confirmar a cota grátis: a documentação fala em 10.000 neurons/dia (≈ 200 min de áudio pela tabela de preços), mas outra página fala em 10 min/dia.
 
 ## Outros cuidados
 
 - **Limites do plano grátis variam muito.** OpenRouter `:free` pode não aguentar as cinco perguntas do dia mais a conversa. A landing deve continuar recomendando Groq ou Gemini.
-- **OpenAI cobra.** A landing promete "R$ 0 por mês"; aceitar chave paga é escolha da pessoa, mas o texto tem que deixar claro.
+- **Chaves pagas são bem-vindas, mas a landing promete "R$ 0 por mês".** O texto precisa separar: Groq e Gemini continuam o caminho grátis recomendado; OpenAI, OpenRouter e outros entram como opção de quem já paga.
 - **Detectar pelo prefixo é heurístico.** `sk-` também é o começo de chaves de outros serviços (DeepSeek, por exemplo). Se for preciso aceitar esses, entra um campo opcional `IA_URL` para a URL base, configurado depois no painel.
 
 ## Quando implementar
