@@ -15,7 +15,7 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1beta'
 export async function pedirJson<T>(env: Env, mensagens: Msg[]): Promise<T> {
   const tentativas: [string, string, string, Record<string, unknown>][] = [
     [GROQ, env.GROQ_API_KEY, env.MODELO_GROQ, { reasoning_effort: 'low' }],
-    [GROQ, env.GROQ_API_KEY, env.MODELO_GROQ_RESERVA, {}],
+    [GROQ, env.GROQ_API_KEY, env.MODELO_GROQ_RESERVA, { reasoning_effort: 'low' }],
     [`${GEMINI}/openai`, env.GEMINI_API_KEY, env.MODELO_GEMINI, {}],
   ]
   const erros: string[] = []

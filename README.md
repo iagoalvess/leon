@@ -14,7 +14,7 @@ Tudo roda em planos gratuitos, sem servidor ligado: Cloudflare Workers + D1, Gro
 - **Revisão espaçada:** caixas de Leitner. Acertou, o item volta em 3, 7, 14, 30 e 60 dias; errou, volta amanhã.
 - **Nível:** começa em B1. Com 80% de acerto nas últimas 20 respostas, sobe (B2, C1); abaixo de 40%, desce.
 - **Resumo:** domingo às 21h chega o resumo da semana (respostas, acertos, itens novos e onde mais errou).
-- **Modelos:** texto no Groq (`gpt-oss-120b`, reserva `llama-3.3-70b`) e, se os dois falharem, no Gemini. Os nomes ficam em `bot/wrangler.jsonc` para trocar sem mexer no código.
+- **Modelos:** texto no Groq (`gpt-oss-120b`, reserva `gpt-oss-20b`, cada um com a própria cota) e, se os dois falharem, no Gemini. Os nomes ficam em `bot/wrangler.jsonc` para trocar sem mexer no código.
 
 Comandos: `/pergunta`, `/resumo`, `/nivel [B1|B2|C1]`, `/pausa`, `/volta`, `/reset`.
 
