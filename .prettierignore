@@ -1,0 +1,11 @@
+node_modules
+package-lock.json
+dist
+coverage
+.wrangler
+bot/worker-configuration.d.ts
+
+# Fora do escopo do código: cuidados à mão
+marca
+privado
+docs

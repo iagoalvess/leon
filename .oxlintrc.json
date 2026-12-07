@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "import", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "env": {
+    "worker": true,
+    "es2024": true
+  },
+  "rules": {
+    "no-console": ["error", { "allow": ["error"] }],
+    "eqeqeq": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+
+    "import/no-unassigned-import": "off",
+    "unicorn/filename-case": "off",
+    "unicorn/no-null": "off"
+  },
+  "ignorePatterns": ["**/node_modules", "**/dist", "**/coverage", "**/.wrangler", "marca", "privado"]
+}

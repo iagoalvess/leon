@@ -1,0 +1,28 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+coverage/
+.wrangler/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Ambiente e segredos
+.env
+.env.*
+.dev.vars
+!.env.example
+!.dev.vars.example
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Referências de terceiros: só locais, não publicar
+marca/referencias/**/*.png
+
+# Bastidores do projeto (explorações, rascunhos): só locais
+privado/

@@ -1,0 +1,6 @@
+# Copie para .dev.vars (fora do git) para rodar `npm run dev -w bot` localmente.
+TELEGRAM_TOKEN=
+WEBHOOK_SECRET=
+ALLOWED_CHAT_IDS=
+GROQ_API_KEY=
+GEMINI_API_KEY=

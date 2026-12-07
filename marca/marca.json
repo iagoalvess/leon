@@ -1,0 +1,64 @@
+{
+  "nome": "Leon",
+  "nome_regra": "O nome é \"Leon\". O logo escreve \"chameleon\" com \"chame\" claro e \"leon\" forte, para mostrar o Leon dentro de chameleon. No texto corrido, só \"Leon\".",
+  "tagline": "Blend in.",
+  "tagline_alternativas": ["Blend into English.", "Loosen your tongue."],
+  "bot": {
+    "usuario_sugerido": "@leon_english_bot",
+    "bio": "I'm Leon, a chameleon. I blend in anywhere, and I'll help you blend into English."
+  },
+  "cores": {
+    "primaria": "#1FB5A3",
+    "primaria-escura": "#117A6E",
+    "acao": "#FF8FA3",
+    "sobre-acao": "#0E3B36",
+    "texto": "#0E3B36",
+    "texto-suave": "#4D6460",
+    "logo-fantasma": "#3D998D",
+    "logo-fantasma-escuro": "#4F8A83",
+    "fundo": "#F5F1E8",
+    "cartao": "#FFFDF8",
+    "linha": "#D9D3C7",
+    "fundo-escuro": "#0E1621",
+    "origem": {
+      "#1FB5A3": "Corpo do Leon (v08-teal)",
+      "#117A6E": "Crista, boca e corpo de baixo do Leon",
+      "#FF8FA3": "Língua do Leon",
+      "#F5F1E8": "Creme quente de fundo, o mesmo do Busão (inspirado no tucano.sh)",
+      "#0E1621": "Fundo do Telegram no tema escuro"
+    }
+  },
+  "fonte": {
+    "familia": "Plus Jakarta Sans",
+    "arquivos": { "200 800": "fontes/plus-jakarta-sans-latin-wght-normal.woff2" },
+    "licenca": "fontes/Plus-Jakarta-Sans-LICENSE.txt",
+    "peso_logo": 800,
+    "peso_titulo_padrao": 800,
+    "origem": "A mesma do Uai, cadê o busão? (OFL)"
+  },
+  "logo": "logos/logo.png",
+  "logos": {
+    "completo": "logos/logo.png",
+    "completo_svg": "logos/logo.svg",
+    "texto": "logos/logo-horizontal.png",
+    "texto_svg": "logos/logo-horizontal.svg",
+    "simbolo": "logos/simbolo.png"
+  },
+  "icones": {
+    "16": "icones/icone-16.png",
+    "32": "icones/icone-32.png",
+    "96": "icones/icone-96.png",
+    "180": "icones/icone-180.png",
+    "telegram": "icones/avatar-telegram-512.png"
+  },
+  "mascote": {
+    "base": "mascote/base.png",
+    "poses": {
+      "perguntando": "mascote/perguntando.png",
+      "comemorando": "mascote/comemorando.png",
+      "pensando": "mascote/pensando.png",
+      "dormindo": "mascote/dormindo.png",
+      "confuso": "mascote/confuso.png"
+    }
+  }
+}

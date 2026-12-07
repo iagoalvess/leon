@@ -1,0 +1,26 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "leon",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Banco: `npx wrangler d1 create leon-db` e cole o database_id que ele imprimir.
+  "d1_databases": [{ "binding": "DB", "database_name": "leon-db", "database_id": "COLE-AQUI-O-ID-DO-D1" }],
+
+  // Perguntas do dia: 9h, 12h, 15h, 18h e 21h de Brasília (UTC-3).
+  // Resumo da semana: domingo às 21h de Brasília (segunda 00h UTC).
+  "triggers": { "crons": ["0 0,12,15,18,21 * * *", "0 0 * * MON"] },
+
+  // Modelos: dá para trocar aqui sem mexer no código quando um sair do plano grátis.
+  "vars": {
+    "MODELO_GROQ": "openai/gpt-oss-120b",
+    "MODELO_GROQ_RESERVA": "llama-3.3-70b-versatile",
+    "MODELO_GEMINI": "gemini-flash-lite-latest",
+    "MODELO_WHISPER": "whisper-large-v3-turbo",
+  },
+
+  // Segredos (wrangler secret put NOME), fora do repositório:
+  // TELEGRAM_TOKEN, WEBHOOK_SECRET, ALLOWED_CHAT_IDS, GROQ_API_KEY, GEMINI_API_KEY
+  "observability": { "enabled": true },
+}
