@@ -12,8 +12,7 @@ const PERGUNTAS: { pergunta: string; resposta: ReactNode }[] = [
     resposta: (
       <>
         O Leon de cada pessoa é privado: só responde aos IDs liberados, para ninguém gastar a cota de outra
-        pessoa. Quem não está na lista recebe o próprio ID e pode pedir para ser liberado; o dono faz isso com
-        um comando (veja{' '}
+        pessoa. Quem não está liberado vira um pedido, e o dono libera com um toque no Telegram (veja{' '}
         <a href="#amigos" className="text-texto font-bold underline">
           chamar um amigo
         </a>

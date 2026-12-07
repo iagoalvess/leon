@@ -5,10 +5,10 @@
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
 
-  // Banco criado com `npx wrangler d1 create leon-db`.
-  "d1_databases": [
-    { "binding": "DB", "database_name": "leon-db", "database_id": "5f6c0580-8274-404c-a492-8fdcdc5a5a9e" },
-  ],
+  // Banco: sem database_id de propósito. No botão "Deploy to Cloudflare" (e no wrangler deploy), o Cloudflare
+  // cria o leon-db na conta de quem instala, ou reaproveita o que já está ligado a este Worker.
+  // As tabelas se criam sozinhas na primeira mensagem (src/acesso.ts).
+  "d1_databases": [{ "binding": "DB", "database_name": "leon-db" }],
 
   // Perguntas do dia: 9h, 12h, 15h, 18h e 21h de Brasília (UTC-3).
   // Resumo da semana: domingo às 21h de Brasília (segunda 00h UTC).
@@ -22,7 +22,7 @@
     "MODELO_WHISPER": "whisper-large-v3-turbo",
   },
 
-  // Segredos (wrangler secret put NOME), fora do repositório:
-  // TELEGRAM_TOKEN, WEBHOOK_SECRET, ALLOWED_CHAT_IDS, GROQ_API_KEY, GEMINI_API_KEY
+  // Segredos (pedidos pelo botão a partir do .dev.vars.example, ou wrangler secret put NOME):
+  // TELEGRAM_TOKEN, GROQ_API_KEY, GEMINI_API_KEY
   "observability": { "enabled": true },
 }

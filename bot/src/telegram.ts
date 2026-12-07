@@ -5,6 +5,7 @@ const api = (token: string, metodo: string) => `https://api.telegram.org/bot${to
 export interface Update {
   message?: {
     chat: { id: number }
+    from?: { first_name?: string; username?: string }
     text?: string
     voice?: { file_id: string; duration: number }
     audio?: { file_id: string; duration: number }
@@ -41,4 +42,15 @@ export async function baixar(token: string, fileId: string): Promise<ArrayBuffer
   const arq = await fetch(`https://api.telegram.org/file/bot${token}/${r.result.file_path}`)
   if (!arq.ok) throw new Error(`Telegram download: ${arq.status}`)
   return arq.arrayBuffer()
+}
+
+/** Nome de usuário do bot (para o link t.me/...). Lança erro se o token for inválido. */
+export async function quemSouEu(token: string): Promise<string> {
+  const r = (await chamar(token, 'getMe', {})) as { result: { username: string } }
+  return r.result.username
+}
+
+/** Aponta o Telegram para o Worker, com o segredo que ele manda de volta em cada chamada. */
+export async function ligarWebhook(token: string, url: string, segredo: string): Promise<void> {
+  await chamar(token, 'setWebhook', { url, secret_token: segredo, allowed_updates: ['message'] })
 }

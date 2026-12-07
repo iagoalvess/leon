@@ -7,7 +7,7 @@ export const LINKS = {
   autor: 'https://www.linkedin.com/in/iago-alvess',
   groq: 'https://console.groq.com/keys',
   gemini: 'https://aistudio.google.com/apikey',
-  cloudflare: 'https://dash.cloudflare.com/sign-up',
+  deploy: 'https://deploy.workers.cloudflare.com/?url=https://github.com/iagoalvess/leon/tree/main/bot',
   botfather: 'https://t.me/BotFather',
 } as const
 

@@ -1,4 +1,5 @@
 // Leon: Worker do Cloudflare. O Telegram chama o fetch (webhook); o cron chama o scheduled (perguntas do dia).
+import { comandoDono, garantirTabelas, liberados, quem, recepcao, segredoWebhook } from './acesso.ts'
 import { ouvir, pedirJson, type Msg } from './ia.ts'
 import { promptConversa, promptCorrigir, promptNovaPergunta, promptRevisao } from './prompts.ts'
 import {
@@ -14,13 +15,15 @@ import {
   type Expressao,
   type Nivel,
 } from './srs.ts'
+import { paginaSetup } from './setup.ts'
 import { baixar, digitando, enviar, type Update } from './telegram.ts'
 
 export interface Env {
   DB: D1Database
   TELEGRAM_TOKEN: string
-  WEBHOOK_SECRET: string
-  /** IDs de chat liberados, separados por vírgula: "123456789,987654321". */
+  /** Opcional: sem ele, o segredo sai do token (acesso.ts). */
+  WEBHOOK_SECRET?: string
+  /** Opcional, instalação antiga pelo terminal: IDs separados por vírgula, tratados como donos. */
   ALLOWED_CHAT_IDS?: string
   GROQ_API_KEY: string
   GEMINI_API_KEY: string
@@ -55,52 +58,47 @@ const HORA = 3_600_000
 
 export default {
   async fetch(req, env, ctx): Promise<Response> {
-    if (req.method !== 'POST') return new Response('Leon 🦎 blend in.')
+    const url = new URL(req.url)
+    if (req.method !== 'POST') {
+      if (url.pathname === '/setup') return paginaSetup(env, url.origin)
+      return Response.redirect(`${url.origin}/setup`, 302)
+    }
     // ponytail: comparação simples; o segredo é aleatório e só o Telegram o conhece.
-    if (req.headers.get('x-telegram-bot-api-secret-token') !== env.WEBHOOK_SECRET) {
+    if (req.headers.get('x-telegram-bot-api-secret-token') !== (await segredoWebhook(env))) {
       return new Response('forbidden', { status: 403 })
     }
-    const update = (await req.json()) as Update
-    const msg = update.message
+    const msg = ((await req.json()) as Update).message
     if (!msg) return new Response('ok')
-    // Só quem está na lista usa a IA (e a sua cota). Os outros recebem o próprio ID, sem custo de IA,
-    // para você poder liberar alguém acrescentando o ID em ALLOWED_CHAT_IDS.
-    if (!liberados(env).includes(msg.chat.id)) {
-      ctx.waitUntil(
-        enviar(
-          env.TELEGRAM_TOKEN,
-          msg.chat.id,
-          `🦎 Hi! I don't know you yet.\nSeu ID: <code>${msg.chat.id}</code>\n\n` +
-            'Se este Leon é seu: libere com <code>npx wrangler secret put ALLOWED_CHAT_IDS</code> (cole esse número).\n' +
-            'Se é de outra pessoa: mande esse ID para ela.',
-        ).catch(() => {}),
-      )
-      return new Response('ok')
-    }
     // Responde 200 na hora; o trabalho segue em segundo plano (o Telegram não reenvia).
-    ctx.waitUntil(tratar(env, msg).catch((e) => avisarErro(env, msg.chat.id, e)))
+    ctx.waitUntil(porta(env, msg, url.origin).catch((e) => avisarErro(env, msg.chat.id, e)))
     return new Response('ok')
   },
 
   async scheduled(evento, env, ctx): Promise<void> {
-    for (const chatId of liberados(env)) {
+    await garantirTabelas(env)
+    for (const chatId of await liberados(env)) {
       const tarefa = evento.cron === '0 0 * * MON' ? resumo(env, chatId) : perguntar(env, chatId, false)
       ctx.waitUntil(tarefa.catch((e) => avisarErro(env, chatId, e)))
     }
   },
 } satisfies ExportedHandler<Env>
 
-function liberados(env: Env): number[] {
-  // Sem o segredo (primeira instalação), ninguém está liberado e todo mundo recebe o próprio ID.
-  return (env.ALLOWED_CHAT_IDS ?? '')
-    .split(',')
-    .map((s) => Number(s.trim()))
-    .filter((n) => Number.isFinite(n) && n !== 0)
+/** Só quem está liberado usa a IA (e a cota). Os outros viram pedido para o dono, sem custo de IA. */
+async function porta(env: Env, msg: NonNullable<Update['message']>, origem: string): Promise<void> {
+  await garantirTabelas(env)
+  const q = await quem(env, msg.chat.id)
+  if (q === 'novo') {
+    if ((await recepcao(env, msg, origem)) === 'virou-dono') {
+      await comando(env, await config(env, msg.chat.id), '/start', true)
+    }
+    return
+  }
+  await tratar(env, msg, q === 'dono')
 }
 
 // ---------- Mensagens recebidas ----------
 
-async function tratar(env: Env, msg: NonNullable<Update['message']>): Promise<void> {
+async function tratar(env: Env, msg: NonNullable<Update['message']>, dono: boolean): Promise<void> {
   const chatId = msg.chat.id
   await digitando(env.TELEGRAM_TOKEN, chatId)
   const cfg = await config(env, chatId)
@@ -118,7 +116,7 @@ async function tratar(env: Env, msg: NonNullable<Update['message']>): Promise<vo
   }
   if (!texto) return
 
-  if (texto.startsWith('/')) return comando(env, cfg, texto)
+  if (texto.startsWith('/')) return comando(env, cfg, texto, dono)
 
   const nivel = nivelValido(cfg.nivel)
   let corpo: string
@@ -301,16 +299,23 @@ async function resumo(env: Env, chatId: number): Promise<void> {
 
 // ---------- Comandos ----------
 
-async function comando(env: Env, cfg: Config, texto: string): Promise<void> {
+async function comando(env: Env, cfg: Config, texto: string, dono: boolean): Promise<void> {
   const chatId = cfg.chat_id
   const [cmd, arg] = texto.split(/\s+/)
   const ok = (html: string) => enviar(env.TELEGRAM_TOKEN, chatId, html)
+  if (dono) {
+    const resposta = await comandoDono(env, texto)
+    if (resposta) return ok(resposta)
+  }
   switch (cmd?.replace(/@.*/, '')) {
     case '/start':
       return ok(
         "Hey! I'm <b>Leon</b>, a chame<b>leon</b> 🦎 I blend in anywhere, and I'll help you blend into English.\n\n" +
           'Fala comigo em inglês (texto ou áudio) que eu respondo e corrijo. Ao longo do dia eu mando perguntas de verbos, vocabulário e conversa.\n\n' +
-          '/pergunta: uma pergunta agora\n/resumo: sua semana\n/nivel: ver ou mudar (B1, B2, C1)\n/pausa e /volta: parar e voltar as perguntas\n/reset: começar uma conversa nova',
+          '/pergunta: uma pergunta agora\n/resumo: sua semana\n/nivel: ver ou mudar (B1, B2, C1)\n/pausa e /volta: parar e voltar as perguntas\n/reset: começar uma conversa nova' +
+          (dono
+            ? '\n\n<b>Você é o dono.</b> Quando um amigo mandar “oi”, chega um /liberar para você tocar. /pessoas mostra quem usa.'
+            : ''),
       )
     case '/pergunta':
       return perguntar(env, chatId, true)

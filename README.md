@@ -22,52 +22,45 @@ Comandos: `/pergunta`, `/resumo`, `/nivel [B1|B2|C1]`, `/pausa`, `/volta`, `/res
 
 ## Colocar no ar
 
-Uns 20 minutos. Antes de começar: Node 22.18 ou mais novo, Git, um terminal e contas grátis no Cloudflare, no Groq e no Google.
+Uns 10 minutos, sem terminal. Precisa de contas grátis no Telegram, Groq, Google, Cloudflare e GitHub.
 
 1. **Bot:** no [@BotFather](https://t.me/BotFather), `/newbot`, escolha um nome e um usuário terminado em `bot`. Guarde o **token**. Foto: `marca/icones/avatar-telegram-512.png`. Bio: a de `marca/marca.json`.
 2. **Chaves de IA:** [console.groq.com/keys](https://console.groq.com/keys) (_Create API Key_) e [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (_Create API key_). Nenhuma pede cartão; no Google, não ative o faturamento.
-3. **Projeto e Cloudflare** (o login abre o navegador; clique em _Allow_):
-   ```sh
-   git clone https://github.com/iagoalvess/leon.git
-   cd leon/bot
-   npm install
-   npx wrangler login
-   ```
-4. **Banco:** o primeiro comando imprime um `database_id` (se perguntar se deve adicionar à configuração, responda _no_). Cole esse ID no lugar do que está em `bot/wrangler.jsonc` e crie as tabelas:
-   ```sh
-   npx wrangler d1 create leon-db
-   npm run db:schema
-   ```
-5. **Chaves e deploy:** cada comando pede um valor. No `WEBHOOK_SECRET`, invente uma senha longa só com letras e números. O deploy imprime o endereço do bot (`https://leon.<sua-conta>.workers.dev`).
-   ```sh
-   npx wrangler secret put TELEGRAM_TOKEN
-   npx wrangler secret put GROQ_API_KEY
-   npx wrangler secret put GEMINI_API_KEY
-   npx wrangler secret put WEBHOOK_SECRET
-   npx wrangler deploy
-   ```
-6. **Webhook:** abra no navegador, trocando as três partes (deve aparecer `"Webhook was set"`):
-   ```
-   https://api.telegram.org/bot<TOKEN>/setWebhook?url=<URL_DO_DEPLOY>&secret_token=<WEBHOOK_SECRET>
-   ```
-7. **Libere você:** mande "oi" para o bot. Como ninguém está liberado ainda, ele responde com o **seu ID**. Cole esse número em:
-   ```sh
-   npx wrangler secret put ALLOWED_CHAT_IDS
-   ```
-   Mande `/start`. Pronto.
+3. **Publicar:** clique no botão abaixo. O Cloudflare copia o `bot/` para a sua conta do GitHub, cria o banco D1 e pede três valores: `TELEGRAM_TOKEN`, `GROQ_API_KEY` e `GEMINI_API_KEY`.
+
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/iagoalvess/leon/tree/main/bot)
+
+4. **Configurar:** abra o endereço do seu Leon (`https://leon.<sua-conta>.workers.dev`). A página `/setup` confere o token, as chaves e o banco, liga o webhook do Telegram sozinha e mostra o botão **Abrir no Telegram**. Toque em _Start_: quem fizer isso primeiro vira o dono.
+
+### Pelo terminal
+
+Com Node 22.18+ e Git, depois dos passos 1 e 2:
+
+```sh
+git clone https://github.com/iagoalvess/leon.git
+cd leon/bot
+npm install
+npx wrangler login
+npx wrangler deploy                      # cria o banco leon-db e publica
+npx wrangler secret put TELEGRAM_TOKEN
+npx wrangler secret put GROQ_API_KEY
+npx wrangler secret put GEMINI_API_KEY
+```
+
+Depois, siga o passo 4. As tabelas se criam sozinhas na primeira mensagem, e o segredo do webhook sai do token.
 
 ### Adicionar pessoas
 
-1. A pessoa manda "oi" para o seu bot e recebe o ID dela.
-2. Você roda `npx wrangler secret put ALLOWED_CHAT_IDS` e cola **o seu ID e o dela, separados por vírgula** (ex.: `123456789,987654321`). O comando troca a lista inteira: não esqueça o seu.
+Tudo pelo Telegram: a pessoa manda "oi" para o seu bot e você recebe "Fulano quer usar o seu Leon", com um `/liberar_<id>` para tocar. `/pessoas` lista quem usa, com o `/remover_<id>` de cada um. Cada pessoa tem o próprio nível, histórico e perguntas do dia; todos dividem a mesma cota grátis de IA, que sobra para 2 ou 3 pessoas.
 
-Vale na hora, sem novo deploy. Cada pessoa tem o próprio nível, histórico e perguntas do dia; todos dividem a mesma cota grátis de IA, que sobra para 2 ou 3 pessoas. Para tirar alguém, rode de novo sem o ID dela.
+Instalações antigas que usam o segredo `ALLOWED_CHAT_IDS` continuam funcionando: esses IDs contam como donos.
 
 ### Deu errado?
 
-- **O bot não responde nada:** abra `https://api.telegram.org/bot<TOKEN>/getWebhookInfo`. O campo `last_error_message` diz o problema; quase sempre é a URL ou o `secret_token` diferente do `WEBHOOK_SECRET`.
-- **Ele só responde com o seu ID:** falta o passo 7, ou o número foi colado errado.
-- **"Me enrolei na língua":** chave de IA errada ou cota do dia acabou. Rode `npx wrangler tail` (dentro de `bot/`) e mande uma mensagem: o erro aparece ao vivo.
+Abra `https://leon.<sua-conta>.workers.dev/setup`. Cada item mostra ✅ ou ❌, com o que fazer:
+
+- **Token ou chave com ❌:** no Cloudflare, Worker **leon** → **Settings** → **Variables and Secrets**, troque o valor e recarregue a página.
+- **"Me enrolei na língua":** a cota grátis de IA do dia acabou, ou uma chave parou de valer. Para ver o erro ao vivo pelo terminal: `npx wrangler tail` dentro de `bot/` e mande uma mensagem.
 
 ### Deploy automático (GitHub Actions)
 
@@ -84,7 +77,7 @@ Sem esses segredos, o CI só confere o código e pula a publicação. Para publi
 
 ## Privacidade
 
-- O bot só conversa com os chats em `ALLOWED_CHAT_IDS`. Quem não está na lista recebe só o próprio ID, sem passar pela IA (veja [Adicionar pessoas](#adicionar-pessoas)).
+- O bot só conversa com o dono e as pessoas que ele liberou. Quem não está liberado vira um pedido para o dono, sem passar pela IA (veja [Adicionar pessoas](#adicionar-pessoas)).
 - O histórico (últimas 200 mensagens), o vocabulário e as respostas ficam no seu D1.
 - As mensagens passam pelo Groq e pelo Google. No plano grátis, o Google pode usar o conteúdo para melhorar os produtos dele: não mande nada sensível.
 
@@ -93,10 +86,11 @@ Sem esses segredos, o CI só confere o código e pula a publicação. Para publi
 ```
 bot/     o Worker (TypeScript): webhook do Telegram, cron das perguntas e D1
   src/index.ts    rotas, comandos, conversa, perguntas e resumo
+  src/acesso.ts   tabelas, dono, pessoas liberadas e o segredo do webhook
+  src/setup.ts    a página /setup: confere tudo e liga o Telegram
   src/ia.ts       Groq e Gemini (texto e áudio), com reserva entre eles
   src/prompts.ts  a personalidade e as instruções do Leon
   src/srs.ts      revisão espaçada, nível e formatação (com testes)
-  schema.sql      tabelas do D1
 site/    landing (Vite, React, Tailwind), no Cloudflare Pages
 marca/   identidade visual: manual, tokens, mascote, poses, logos, ícones e a imagem de compartilhamento
 ```

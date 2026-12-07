@@ -1,6 +1,5 @@
-# Copie para .dev.vars (fora do git) para rodar `npm run dev -w bot` localmente.
+# O botão "Deploy to Cloudflare" pede estes valores (todos obrigatórios).
+# Para rodar localmente, copie para .dev.vars (fora do git) e preencha.
 TELEGRAM_TOKEN=
-WEBHOOK_SECRET=
-ALLOWED_CHAT_IDS=
 GROQ_API_KEY=
 GEMINI_API_KEY=
