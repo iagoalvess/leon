@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  Carrossel do LinkedIn, imagem 1 de 3: a conversa com correção.
+  Renderizar: sh render.sh 01-conversa
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>01-conversa</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      .chat {
+        left: 0;
+        top: 0;
+        width: 760px;
+      }
+
+      /* O Leon pensando, encostado no canto do chat, como quem acabou de corrigir. */
+      .mascote {
+        position: absolute;
+        right: -40px;
+        bottom: -144px;
+        width: 380px;
+      }
+
+      .etiqueta {
+        position: absolute;
+        right: 24px;
+        top: -46px;
+        padding: 16px 24px;
+        border: 1.5px solid var(--linha);
+        border-radius: 24px;
+        background: var(--cartao);
+        box-shadow: var(--sombra);
+        font-size: 26px;
+        line-height: 1.3;
+        transform: rotate(3deg);
+      }
+
+      .etiqueta b {
+        display: block;
+        font-size: 30px;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="selo">
+      <img src="../../../logos/simbolo.png" alt="" /><span><span class="f">chame</span>leon</span>
+    </div>
+    <p class="pagina">1/3</p>
+
+    <h1>Fala em inglês<span class="p">.</span> O Leon <span class="sublinhado">corrige</span><span class="p">.</span></h1>
+
+    <div class="palco">
+      <div class="chat">
+        <div class="chat-topo">
+          <img src="../../../logos/simbolo.png" alt="" />
+          <div><b>Leon</b><span>bot · online</span></div>
+        </div>
+        <div class="msgs">
+          <p class="eu">Yesterday I have went to the gym after work</p>
+          <p class="leon">
+            Nice! What did you train? Legs or upper body? 💪
+            <span class="bloco">✏️ <b>Fixes</b><br />• <s>I have went</s> → <b>I went</b><br /><i>Com “yesterday”, use o passado simples.</i></span>
+            <span class="bloco">💡 <b>to hit the gym</b>: ir malhar<br /><i>I hit the gym after work.</i></span>
+          </p>
+        </div>
+      </div>
+
+      <p class="etiqueta"><b>No Telegram</b>texto ou áudio</p>
+      <img class="mascote" src="../../../mascote/pensando.png" alt="" />
+    </div>
+
+    <p class="rodape"><i></i>leon-english.pages.dev · grátis · no Telegram</p>
+  </body>
+</html>

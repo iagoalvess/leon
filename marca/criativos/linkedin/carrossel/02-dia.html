@@ -1,0 +1,163 @@
+<!doctype html>
+<!--
+  Carrossel do LinkedIn, imagem 2 de 3: as perguntas que chegam ao longo do dia.
+  Os horários e temas são os do cron do bot (bot/src/srs.ts, tipoDoHorario).
+  Renderizar: sh render.sh 02-dia
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>02-dia</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      /* Notificações do Telegram empilhadas, como chegam na tela do celular. */
+      .notas {
+        position: absolute;
+        right: 0;
+        top: 0;
+        display: flex;
+        width: 640px;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .nota {
+        display: flex;
+        gap: 18px;
+        padding: 20px 24px;
+        border: 1.5px solid var(--linha);
+        border-radius: 28px;
+        background: var(--cartao);
+        box-shadow: var(--sombra);
+      }
+
+      .nota:nth-child(odd) {
+        transform: rotate(-1deg);
+      }
+
+      .nota:nth-child(even) {
+        transform: rotate(1deg) translateX(-24px);
+      }
+
+      .nota img {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+        border-radius: 50%;
+      }
+
+      .nota .cab {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 22px;
+      }
+
+      .nota .cab b {
+        font-weight: 800;
+      }
+
+      .nota .cab span {
+        color: var(--suave);
+        font-weight: 700;
+      }
+
+      .tema {
+        margin-left: 10px;
+        padding: 2px 12px;
+        border-radius: 999px;
+        background: var(--menta);
+        color: var(--crista);
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .nota p {
+        margin-top: 6px;
+        font-size: 24px;
+        line-height: 1.35;
+      }
+
+      .nota > div {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .resumo {
+        background: var(--texto);
+        color: var(--fundo);
+        border-color: var(--texto);
+      }
+
+      .resumo .cab span {
+        color: var(--acao);
+      }
+
+      /* O Leon saindo do quadrado escuro, como no hero da landing: o corpo termina na borda de baixo. */
+      .quadro {
+        position: absolute;
+        left: 0;
+        bottom: 30px;
+        width: 300px;
+        height: 300px;
+        border-radius: 56px;
+        background: var(--texto);
+        transform: rotate(-4deg);
+      }
+
+      .quadro img {
+        position: absolute;
+        left: 50%;
+        bottom: -4%;
+        width: 116%;
+        max-width: none;
+        transform: translateX(-50%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="selo">
+      <img src="../../../logos/simbolo.png" alt="" /><span><span class="f">chame</span>leon</span>
+    </div>
+    <p class="pagina">2/3</p>
+
+    <h1>Ele também <span class="sublinhado">puxa assunto</span><span class="p">.</span></h1>
+
+    <div class="palco">
+      <div class="quadro"><img src="../../../mascote/perguntando.png" alt="" /></div>
+
+      <div class="notas">
+        <div class="nota">
+          <img src="../../../logos/simbolo.png" alt="" />
+          <div>
+            <div class="cab"><b>Leon<span class="tema">Verbos</span></b><span>9:00</span></div>
+            <p>🦎 Quick one: By next year, I ___ (work) here for five years.</p>
+          </div>
+        </div>
+        <div class="nota">
+          <img src="../../../logos/simbolo.png" alt="" />
+          <div>
+            <div class="cab"><b>Leon<span class="tema">Vocabulário</span></b><span>12:00</span></div>
+            <p>🦎 What does “to cut corners” mean? Use it about your job.</p>
+          </div>
+        </div>
+        <div class="nota">
+          <img src="../../../logos/simbolo.png" alt="" />
+          <div>
+            <div class="cab"><b>Leon<span class="tema">Tradução</span></b><span>18:00</span></div>
+            <p>🦎 Como você diria “tô enrolado hoje, falo contigo amanhã”?</p>
+          </div>
+        </div>
+        <div class="nota resumo">
+          <img src="../../../logos/simbolo.png" alt="" />
+          <div>
+            <div class="cab"><b>Leon</b><span>domingo, 21:00</span></div>
+            <p>📊 Your week with Leon: acertos, palavras novas e onde você mais errou.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="rodape"><i></i>leon-english.pages.dev · grátis · no Telegram</p>
+  </body>
+</html>
