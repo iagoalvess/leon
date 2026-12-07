@@ -30,7 +30,7 @@ Uns 10 minutos, sem terminal. Precisa de contas grátis no Telegram, Groq, Googl
 
    [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/iagoalvess/leon/tree/main/bot)
 
-4. **Configurar:** abra o endereço do seu Leon (`https://leon.<sua-conta>.workers.dev`). A página `/setup` confere o token, as chaves e o banco, liga o webhook do Telegram sozinha e mostra o botão **Abrir no Telegram**. Toque em _Start_: quem fizer isso primeiro vira o dono.
+4. **Configurar:** abra o endereço do seu Leon (`https://leon.<sua-conta>.workers.dev`). A página `/setup` confere o token, as chaves e o banco, liga o webhook do Telegram sozinha e pede os **últimos 6 caracteres do token** (só quem instalou tem). Aí aparece o botão **Abrir no Telegram**: toque em _Start_ e você vira o dono.
 
 ### Pelo terminal
 

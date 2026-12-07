@@ -24,7 +24,8 @@ async function status(r: Response): Promise<void> {
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 80)}`)
 }
 
-export async function paginaSetup(env: Env, origem: string): Promise<Response> {
+/** `fimDoToken`: o que a pessoa digitou no formulário (POST), ou null quando só abriu a página. */
+export async function paginaSetup(env: Env, origem: string, fimDoToken: string | null): Promise<Response> {
   let usuario = ''
   const checagens = [
     await checar('Token do Telegram', 'Confira o TELEGRAM_TOKEN que o @BotFather deu', async () => {
@@ -59,10 +60,16 @@ export async function paginaSetup(env: Env, origem: string): Promise<Response> {
   let final: string
   if (!tudoOk) {
     final = `<p class="aviso">Arrume o que está com ❌ e recarregue a página. Para trocar uma chave: no painel do Cloudflare, abra o Worker <b>leon</b> → <b>Settings</b> → <b>Variables and Secrets</b>.</p>`
-  } else if (!temDono) {
+  } else if (!temDono && fimDoToken !== null && fimDoToken.trim() === env.TELEGRAM_TOKEN.slice(-6)) {
+    // Só quem tem o token chega aqui: o link de dono nunca aparece para quem só descobriu o endereço.
     const link = `https://t.me/${esc(usuario)}?start=${await codigoDono(env)}`
-    final = `<p>Tudo certo. Falta só você: toque no botão, e no Telegram toque em <b>Start</b>. Quem fizer isso primeiro vira o dono deste Leon.</p>
+    final = `<p>Tudo certo. Toque no botão e, no Telegram, em <b>Start</b>: você vira o dono deste Leon.</p>
       <a class="botao" href="${link}">Abrir no Telegram e virar o dono</a>`
+  } else if (!temDono) {
+    final = `${fimDoToken !== null ? '<p class="aviso">Não confere. Copie de novo o fim do token que o @BotFather mandou.</p>' : ''}
+      <p>Tudo certo. Para provar que este Leon é seu, digite os <b>últimos 6 caracteres do token</b> do bot (o que o @BotFather mandou).</p>
+      <form method="post" action="/setup"><input name="fim" maxlength="6" autocomplete="off" required aria-label="Últimos 6 caracteres do token">
+      <button class="botao" type="submit">Continuar</button></form>`
   } else {
     final = `<p>✅ Este Leon já tem dono. Para chamar um amigo: ele manda “oi” para <b>@${esc(usuario)}</b> e o dono recebe um <b>/liberar</b> para tocar.</p>`
   }
@@ -78,6 +85,8 @@ li{background:#FFFDF8;border:1px solid #D9D3C7;border-radius:16px;padding:14px 1
 li b{display:block}li small{color:#4D6460;word-break:break-word}
 .botao{display:block;text-align:center;background:#FF8FA3;color:#0E3B36;font-weight:800;text-decoration:none;border-radius:999px;padding:16px;margin-top:16px}
 .aviso{background:#FFFDF8;border:2px solid #FF8FA3;border-radius:16px;padding:14px 16px}
+input{box-sizing:border-box;width:100%;margin-top:8px;padding:14px 16px;border:2px solid #D9D3C7;border-radius:14px;background:#FFFDF8;font:700 20px ui-monospace,Consolas,monospace;letter-spacing:.15em;color:#0E3B36}
+button.botao{width:100%;border:0;cursor:pointer;font-size:17px}
 </style></head><body><main>
 <h1>🦎 <span>chame</span>leon</h1><p class="sub">Configuração do seu Leon</p>
 <ul>${checagens.map((c) => `<li><b>${c.ok ? '✅' : '❌'} ${esc(c.nome)}</b><small>${esc(c.detalhe)}</small></li>`).join('')}</ul>

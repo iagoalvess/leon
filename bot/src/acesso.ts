@@ -115,19 +115,20 @@ export async function recepcao(env: Env, m: Remetente, origem: string): Promise<
   const antes = await env.DB.prepare('SELECT pedido_em FROM pessoas WHERE chat_id = ?')
     .bind(chatId)
     .first<{ pedido_em: number | null }>()
+  // Um pedido por pessoa a cada 24 h: mensagens repetidas de quem não está liberado não gravam,
+  // não avisam o dono e não recebem resposta (custa só esta leitura).
+  if (antes?.pedido_em && agora - antes.pedido_em < 24 * 3_600_000) return 'pediu'
   await env.DB.prepare(
     'INSERT INTO pessoas (chat_id, nome, pedido_em) VALUES (?, ?, ?) ON CONFLICT (chat_id) DO UPDATE SET nome = excluded.nome, pedido_em = excluded.pedido_em',
   )
     .bind(chatId, nomeDe(m), agora)
     .run()
-  if (!antes?.pedido_em || agora - antes.pedido_em > 24 * 3_600_000) {
-    for (const d of lista) {
-      await enviar(
-        env.TELEGRAM_TOKEN,
-        d,
-        `🦎 <b>${esc(nomeDe(m))}</b> quer usar o seu Leon.\nPara liberar, toque: /liberar_${chatId}`,
-      ).catch(() => {})
-    }
+  for (const d of lista) {
+    await enviar(
+      env.TELEGRAM_TOKEN,
+      d,
+      `🦎 <b>${esc(nomeDe(m))}</b> quer usar o seu Leon.\nPara liberar, toque: /liberar_${chatId}`,
+    ).catch(() => {})
   }
   await enviar(
     env.TELEGRAM_TOKEN,

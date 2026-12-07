@@ -46,8 +46,9 @@ const PASSOS: { titulo: string; texto: ReactNode; acao?: ReactNode }[] = [
     texto: (
       <>
         No fim, o Cloudflare mostra o endereço do seu Leon. Abra-o: a página confere o token, as chaves e o
-        banco, liga o Telegram sozinha e mostra o botão <b className="text-texto">Abrir no Telegram</b>. Toque
-        em <i>Start</i> e pronto: você é o dono.
+        banco e liga o Telegram sozinha. Para provar que o Leon é seu, ela pede os{' '}
+        <b className="text-texto">últimos 6 caracteres do token</b> e mostra o botão <i>Abrir no Telegram</i>.
+        Toque em <i>Start</i> e pronto: você é o dono.
       </>
     ),
   },

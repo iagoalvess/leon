@@ -59,10 +59,12 @@ const HORA = 3_600_000
 export default {
   async fetch(req, env, ctx): Promise<Response> {
     const url = new URL(req.url)
-    if (req.method !== 'POST') {
-      if (url.pathname === '/setup') return paginaSetup(env, url.origin)
-      return Response.redirect(`${url.origin}/setup`, 302)
+    if (url.pathname === '/setup') {
+      // O fim do token vai no corpo do POST, não na URL, para não ficar no histórico nem em log.
+      const fim = req.method === 'POST' ? String((await req.formData()).get('fim') ?? '') : null
+      return paginaSetup(env, url.origin, fim)
     }
+    if (req.method !== 'POST') return Response.redirect(`${url.origin}/setup`, 302)
     // ponytail: comparação simples; o segredo é aleatório e só o Telegram o conhece.
     if (req.headers.get('x-telegram-bot-api-secret-token') !== (await segredoWebhook(env))) {
       return new Response('forbidden', { status: 403 })
