@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 export const LINKS = {
   github: 'https://github.com/iagoalvess/leon',
@@ -94,8 +94,38 @@ export function Marca({ className = '' }: { className?: string }) {
 /** Trecho de código curto, em pílula. */
 export function Codigo({ children }: { children: ReactNode }) {
   return (
-    <code className="bg-menta text-texto rounded-md px-1.5 py-0.5 font-mono text-[0.9em] font-semibold">
+    <code className="bg-menta text-texto rounded-md px-1.5 py-0.5 font-mono text-[0.9em] font-semibold [overflow-wrap:anywhere]">
       {children}
     </code>
+  )
+}
+
+/** Bloco de comandos de terminal, com botão de copiar. As linhas que começam com "#" são comentários. */
+export function Comando({ linhas }: { linhas: string[] }) {
+  const [copiado, setCopiado] = useState(false)
+  const texto = linhas.filter((l) => !l.startsWith('#')).join('\n')
+  const copiar = () => {
+    void navigator.clipboard.writeText(texto).then(() => {
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 1600)
+    })
+  }
+  return (
+    <div className="bg-texto text-fundo relative mt-3 rounded-2xl">
+      <pre className="overflow-x-auto px-4 py-3.5 pr-20 font-mono text-[0.85rem] leading-relaxed">
+        {linhas.map((l) => (
+          <span key={l} className={`block ${l.startsWith('#') ? 'text-[#8fb8b0]' : ''}`}>
+            {l.startsWith('#') ? l : `$ ${l}`}
+          </span>
+        ))}
+      </pre>
+      <button
+        type="button"
+        onClick={copiar}
+        className="bg-fundo/10 hover:bg-fundo/20 absolute top-2.5 right-2.5 rounded-full px-3 py-1 text-xs font-bold transition"
+      >
+        {copiado ? 'Copiado!' : 'Copiar'}
+      </button>
+    </div>
   )
 }

@@ -21,7 +21,7 @@ export interface Env {
   TELEGRAM_TOKEN: string
   WEBHOOK_SECRET: string
   /** IDs de chat liberados, separados por vírgula: "123456789,987654321". */
-  ALLOWED_CHAT_IDS: string
+  ALLOWED_CHAT_IDS?: string
   GROQ_API_KEY: string
   GEMINI_API_KEY: string
   MODELO_GROQ: string
@@ -70,7 +70,9 @@ export default {
         enviar(
           env.TELEGRAM_TOKEN,
           msg.chat.id,
-          `🦎 Leon is a private bot for now.\nSe quiser usar, mande este ID para quem cuida dele: <code>${msg.chat.id}</code>`,
+          `🦎 Hi! I don't know you yet.\nSeu ID: <code>${msg.chat.id}</code>\n\n` +
+            'Se este Leon é seu: libere com <code>npx wrangler secret put ALLOWED_CHAT_IDS</code> (cole esse número).\n' +
+            'Se é de outra pessoa: mande esse ID para ela.',
         ).catch(() => {}),
       )
       return new Response('ok')
@@ -89,7 +91,9 @@ export default {
 } satisfies ExportedHandler<Env>
 
 function liberados(env: Env): number[] {
-  return env.ALLOWED_CHAT_IDS.split(',')
+  // Sem o segredo (primeira instalação), ninguém está liberado e todo mundo recebe o próprio ID.
+  return (env.ALLOWED_CHAT_IDS ?? '')
+    .split(',')
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isFinite(n) && n !== 0)
 }

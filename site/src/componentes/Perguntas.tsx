@@ -12,10 +12,14 @@ const PERGUNTAS: { pergunta: string; resposta: ReactNode }[] = [
     resposta: (
       <>
         O Leon de cada pessoa é privado: só responde aos IDs liberados, para ninguém gastar a cota de outra
-        pessoa. Se mandar mensagem para um Leon que não é seu, ele responde com o seu ID; quem cuida dele pode
-        liberar você acrescentando esse ID. O jeito mais simples é{' '}
+        pessoa. Quem não está na lista recebe o próprio ID e pode pedir para ser liberado; o dono faz isso com
+        um comando (veja{' '}
+        <a href="#amigos" className="text-texto font-bold underline">
+          chamar um amigo
+        </a>
+        ). Ou{' '}
         <a href="#monte" className="text-texto font-bold underline">
-          montar o seu
+          monte o seu
         </a>
         .
       </>
