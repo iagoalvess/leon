@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- Junta as 3 imagens num PDF (uma por página), o formato que o LinkedIn mostra como carrossel deslizável.
+     Gerar: chrome --headless --print-to-pdf=carrossel.pdf --no-pdf-header-footer file:///<pasta>/pdf.html -->
+<html><head><meta charset="utf-8"><style>
+@page { size: 1080px 1350px; margin: 0 }
+html, body { margin: 0 }
+img { display: block; width: 1080px; height: 1350px; page-break-after: always }
+img:last-child { page-break-after: auto }
+</style></head><body>
+<img src="01-conversa.png" alt=""><img src="02-dia.png" alt=""><img src="03-landing.png" alt="">
+</body></html>
