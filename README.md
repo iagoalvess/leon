@@ -6,6 +6,8 @@ Bot pessoal do Telegram para treinar inglês. O Leon é um chame**leon**: conver
 
 Tudo roda em planos gratuitos, sem servidor ligado: Cloudflare Workers + D1, Groq e Gemini.
 
+Página: [leon-english.pages.dev](https://leon-english.pages.dev)
+
 ## Como funciona
 
 - **Conversa:** cada mensagem vai para o modelo com as últimas 20 do histórico. A resposta vem em três partes: a resposta do Leon, as correções (✏️, com o motivo em português) e uma expressão natural (💡), que fica salva para revisão.
@@ -45,7 +47,18 @@ Requer Node 22.18 ou mais novo e uma conta grátis no Cloudflare.
    ```
 6. Mande `/start` para o bot.
 
-Depois disso, cada push na `main` publica sozinho pelo GitHub Actions (`.github/workflows/deploy.yml`), com os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no repositório.
+### Deploy automático (GitHub Actions)
+
+A cada push na `main`, o `.github/workflows/deploy.yml` roda lint, formatação, tipos, testes e build, e publica o bot (Worker) e a landing (Pages). Para isso, uma vez só:
+
+1. No Cloudflare: ícone de perfil → **My Profile** → **API Tokens** → **Create Token** → modelo **Edit Cloudflare Workers** → **Use template**.
+2. Em **Permissions**, clique em **+ Add more** e acrescente **Account · Cloudflare Pages · Edit** e **Account · D1 · Edit**.
+3. Em **Account Resources**, deixe só a sua conta. **Continue to summary** → **Create Token** e copie o token (ele só aparece uma vez).
+4. Copie também o **Account ID**: em **Workers & Pages**, na coluna da direita.
+5. No GitHub, no repositório: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Crie `CLOUDFLARE_API_TOKEN` (o token) e `CLOUDFLARE_ACCOUNT_ID` (o Account ID).
+6. Faça um push (ou, na aba **Actions**, abra a última execução e clique em **Re-run all jobs**) e confira que os dois passos de publicação ficaram verdes.
+
+Sem esses segredos, o CI só confere o código e pula a publicação. Para publicar à mão: `npm run deploy` (bot) e `npm run deploy:site` (landing).
 
 ## Privacidade
 
@@ -62,7 +75,8 @@ bot/     o Worker (TypeScript): webhook do Telegram, cron das perguntas e D1
   src/prompts.ts  a personalidade e as instruções do Leon
   src/srs.ts      revisão espaçada, nível e formatação (com testes)
   schema.sql      tabelas do D1
-marca/   identidade visual: manual, tokens, mascote, poses, logos e ícones
+site/    landing (Vite, React, Tailwind), no Cloudflare Pages
+marca/   identidade visual: manual, tokens, mascote, poses, logos, ícones e a imagem de compartilhamento
 ```
 
 ## Como desenvolver
@@ -73,6 +87,7 @@ npm run format        # Prettier (format:check só confere)
 npm run typecheck     # tsc --noEmit
 npm run test          # Vitest
 npm run dev -w bot    # Worker local; copie bot/.dev.vars.example para bot/.dev.vars
+npm run dev -w site   # landing local
 ```
 
 ## Licenças

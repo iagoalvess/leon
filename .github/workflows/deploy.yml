@@ -1,5 +1,5 @@
-# A cada push na main: confere o projeto e publica o Worker do bot no Cloudflare.
-# Segredos do repositório: CLOUDFLARE_API_TOKEN (modelo "Edit Cloudflare Workers") e CLOUDFLARE_ACCOUNT_ID.
+# A cada push na main: confere o projeto e publica o bot (Worker) e a landing (Pages) no Cloudflare.
+# Segredos do repositório: CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID (passo a passo no README).
 # Os segredos do bot (Telegram, Groq, Gemini) ficam no próprio Worker (wrangler secret put), não aqui.
 name: Deploy
 
@@ -26,9 +26,14 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test
+      - run: npm run build
 
       # Só publica depois que os segredos do Cloudflare forem cadastrados no repositório.
-      - name: Publica o Worker
+      - name: Publica o bot (Worker)
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx wrangler deploy
         working-directory: bot
+
+      - name: Publica a landing (Pages)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler pages deploy site/dist --project-name=leon-english --branch=main

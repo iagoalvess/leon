@@ -1,0 +1,239 @@
+@import 'tailwindcss';
+
+/* Plus Jakarta Sans variável (OFL), copiada de marca/fontes para public/fontes. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fontes/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Paleta da marca (marca/marca.json). */
+@theme {
+  --color-fundo: #f5f1e8;
+  --color-cartao: #fffdf8;
+  --color-texto: #0e3b36;
+  --color-suave: #4d6460;
+  --color-linha: #d9d3c7;
+  --color-corpo: #1fb5a3;
+  --color-crista: #117a6e;
+  --color-acao: #ff8fa3;
+  --color-fantasma: #3d998d;
+  --color-menta: #dff2ee;
+
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-fundo);
+    color: var(--color-texto);
+    font-weight: 500;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-texto);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Sublinhado rosa (a cor da língua) levemente torto, por trás da palavra em destaque. */
+.sublinhado {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+}
+
+.sublinhado::after {
+  content: '';
+  position: absolute;
+  inset-inline: -0.04em;
+  bottom: 0.02em;
+  height: 0.2em;
+  border-radius: 999px;
+  background: var(--color-acao);
+  transform: rotate(-1.5deg);
+  z-index: -1;
+}
+
+/* Hero: balões do chat flutuando em volta do Leon. */
+.balao-flutuante {
+  position: absolute;
+  z-index: 2;
+  max-width: 15rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--color-linha);
+  border-radius: 1.1rem;
+  background: var(--color-cartao);
+  box-shadow: 0 18px 30px -20px rgb(14 59 54 / 0.55);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  animation: flutuar 6s ease-in-out infinite;
+}
+
+@keyframes flutuar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--giro, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--giro, 0deg));
+  }
+}
+
+.balao-1 {
+  --giro: -3deg;
+  top: -8%;
+  left: -16%;
+}
+
+.balao-2 {
+  --giro: 2deg;
+  top: 42%;
+  right: -26%;
+  animation-delay: -2s;
+}
+
+.balao-3 {
+  --giro: 2deg;
+  bottom: -8%;
+  left: -10%;
+  animation-delay: -4s;
+}
+
+/* No celular não há espaço em volta: os balões encostam no Leon e o do meio sai. */
+@media (max-width: 640px) {
+  .balao-1 {
+    left: -2%;
+  }
+
+  .balao-2 {
+    display: none;
+  }
+
+  .balao-3 {
+    left: 0;
+  }
+}
+
+/* Demonstração: as mensagens entram uma a uma, ficam e somem juntas no fim do ciclo de 18 s. */
+.chat-msg {
+  animation-duration: 18s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+.chat-msg:nth-child(1) {
+  animation-name: entrar-1;
+}
+.chat-msg:nth-child(2) {
+  animation-name: entrar-2;
+}
+.chat-msg:nth-child(3) {
+  animation-name: entrar-3;
+}
+.chat-msg:nth-child(4) {
+  animation-name: entrar-4;
+}
+
+@keyframes entrar-1 {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  3%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes entrar-2 {
+  0%,
+  14% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  18%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes entrar-3 {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  44%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes entrar-4 {
+  0%,
+  54% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  58%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Onda do áudio: barrinhas de alturas diferentes. */
+.onda {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 1.25rem;
+}
+.onda i {
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .balao-flutuante,
+  .chat-msg {
+    animation: none;
+  }
+}
